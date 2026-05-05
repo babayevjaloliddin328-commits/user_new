@@ -1,10 +1,11 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchUser } from "./features/user/UserSlice";
+import { fetchUser, postUser } from "./features/user/UserSlice";
 
 const App = () => {
   const { data, isLoading, isError } = useSelector((state) => state.user);
   const dispatch = useDispatch();
+  const [title, setTitle] = useState("");
 
   useEffect(() => {
     dispatch(fetchUser());
@@ -26,20 +27,50 @@ const App = () => {
     );
   }
 
+  //handlAdd
+
+  const handleAdd = () => {
+    if (!title.trim()) {
+      return;
+    }
+
+    const newUser = {
+      title: title,
+      userId: 1,
+      completed: false,
+    };
+
+    dispatch(postUser(newUser));
+    setTitle("");
+  };
+
   return (
     <div className="min-h-screen bg-gray-100 p-5">
       <h1 className="mb-5 text-center text-3xl font-bold text-gray-800">
-        Users List
+        Todos List
       </h1>
 
-      {data?.map((user) => (
+      <div>
+        <input
+          onChange={(e) => {
+            setTitle(e.target.value);
+          }}
+          value={title}
+          type="text"
+          placeholder="Write todo "
+        />
+        <button onClick={handleAdd}>+ Add post</button>
+      </div>
+
+      {data?.map((todo) => (
         <div
-          key={user.id}
+          key={todo.id}
           className="mb-4 rounded border-2 border-gray-400 bg-white p-4 shadow"
         >
-          <h2 className="text-xl font-bold text-blue-700">{user.name}</h2>
-          <p className="mt-2 text-gray-700">Email: {user.email}</p>
-          <p className="text-gray-700"  >Phone: {user.phone}</p>
+          <h2 className="text-xl font-bold text-blue-700">{todo.title}</h2>
+          <p className="mt-2 text-gray-700">
+            Status: {todo.completed ? "Completed" : "Not completed"}
+          </p>
         </div>
       ))}
     </div>
